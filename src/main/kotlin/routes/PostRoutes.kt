@@ -65,12 +65,10 @@ fun Route.postRoutes() {
         } else {
             val likes = likeRepository.getPostLikeCount(post.id)
             val commentCount = commentRepository.getCommentsByPostId(post.id).size
-            val presignedImageUrl = post.imageUrl?.let { key ->
-                runCatching { B2Storage.presign(key) }.getOrNull()
-            }
+            val resolvedImageUrl = getSignedImageUrlOrOriginal(post.imageUrl)
             call.respond(
                 post.copy(
-                    imageUrl = presignedImageUrl,
+                    imageUrl = resolvedImageUrl,
                     likes = likes,
                     commentCount = commentCount
                 )

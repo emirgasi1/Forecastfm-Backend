@@ -21,8 +21,7 @@ class PostRepository {
         val id = UUID.randomUUID().toString()
         val createdAt = Instant.now()
 
-        // Resolve outfit title at write time. If the outfit doesn't exist,
-        // store the id but no title — card will render nothing.
+
         val outfitTitle: String? = outfitId?.let { oid ->
             transaction {
                 Outfits
