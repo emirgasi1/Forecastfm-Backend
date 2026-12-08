@@ -12,7 +12,6 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
 import user.User
 import java.time.LocalDateTime
-import kotlin.uuid.Uuid
 import java.util.UUID
 
 

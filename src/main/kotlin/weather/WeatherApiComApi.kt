@@ -83,7 +83,7 @@ class WeatherApiComApi(
         ) {
             parameter("key", apiKey)
             parameter("q", "$latitude,$longitude")
-            parameter("days", 3)
+            parameter("days", 5)
             parameter("aqi", "no")
             parameter("alerts", "no")
         }.body()
