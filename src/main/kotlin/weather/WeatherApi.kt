@@ -9,10 +9,10 @@ class WeatherApi(
     private val client: HttpClient
 ) {
 
-    private val fallbackApi: WeatherApiComApi? =
-        System.getenv("WEATHER_API_KEY")
+    private val fallbackApi: VisualCrossingApi? =
+        (System.getenv("VISUAL_CROSSING_API_KEY") ?: System.getenv("WEATHER_API_KEY"))
             ?.takeIf { it.isNotBlank() }
-            ?.let { WeatherApiComApi(client, it) }
+            ?.let { VisualCrossingApi(client, it) }
 
     suspend fun getWeather(
         latitude: Double,
