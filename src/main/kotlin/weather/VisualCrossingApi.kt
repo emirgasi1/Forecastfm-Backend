@@ -17,32 +17,32 @@ data class VisualCrossingResponse(
 
 @Serializable
 data class VisualCrossingCurrent(
-    val temp: Double = Double.NaN,
-    val feelslike: Double = Double.NaN,
-    val humidity: Double = 0.0,
-    val precip: Double = 0.0,
-    val windspeed: Double = 0.0,
-    val icon: String = "",
-    val conditions: String = ""
+    val temp: Double? = null,
+    val feelslike: Double? = null,
+    val humidity: Double? = null,
+    val precip: Double? = null,
+    val windspeed: Double? = null,
+    val icon: String? = null,
+    val conditions: String? = null
 )
 
 @Serializable
 data class VisualCrossingDay(
     val datetime: String = "",
-    val tempmax: Double = Double.NaN,
-    val tempmin: Double = Double.NaN,
-    val uvindex: Double = 0.0,
-    val icon: String = "",
-    val conditions: String = "",
+    val tempmax: Double? = null,
+    val tempmin: Double? = null,
+    val uvindex: Double? = null,
+    val icon: String? = null,
+    val conditions: String? = null,
     val hours: List<VisualCrossingHour> = emptyList()
 )
 
 @Serializable
 data class VisualCrossingHour(
     val datetime: String = "",
-    val temp: Double = Double.NaN,
-    val icon: String = "",
-    val conditions: String = ""
+    val temp: Double? = null,
+    val icon: String? = null,
+    val conditions: String? = null
 )
 
 class VisualCrossingApi(
@@ -70,9 +70,9 @@ class VisualCrossingApi(
         val currentSrc = raw.currentConditions
         val firstDay = raw.days.firstOrNull()
 
-        val temp = currentSrc?.temp?.takeIf { !it.isNaN() } ?: firstDay?.tempmax ?: Double.NaN
-        val feelsLike = currentSrc?.feelslike?.takeIf { !it.isNaN() } ?: temp
-        val windSpeed = currentSrc?.windspeed ?: 0.0 // metric returns km/h
+        val temp = currentSrc?.temp ?: firstDay?.tempmax ?: Double.NaN
+        val feelsLike = currentSrc?.feelslike ?: temp
+        val windSpeed = currentSrc?.windspeed ?: 0.0
 
         val current = OpenMeteoCurrent(
             temperature_2m = temp,
@@ -87,7 +87,7 @@ class VisualCrossingApi(
         val hourlyItems = raw.days.take(3).flatMap { day ->
             day.hours.map { hour ->
                 val isoTime = "${day.datetime}T${hour.datetime.take(5)}"
-                Triple(isoTime, hour.temp, mapIconOrConditionToWmo(hour.icon, hour.conditions))
+                Triple(isoTime, hour.temp ?: Double.NaN, mapIconOrConditionToWmo(hour.icon, hour.conditions))
             }
         }
 
@@ -101,9 +101,9 @@ class VisualCrossingApi(
         val daily = OpenMeteoDaily(
             time = fiveDays.map { it.datetime },
             weather_code = fiveDays.map { mapIconOrConditionToWmo(it.icon, it.conditions) },
-            temperature_2m_max = fiveDays.map { it.tempmax },
-            temperature_2m_min = fiveDays.map { it.tempmin },
-            uv_index_max = fiveDays.map { it.uvindex }
+            temperature_2m_max = fiveDays.map { it.tempmax ?: Double.NaN },
+            temperature_2m_min = fiveDays.map { it.tempmin ?: Double.NaN },
+            uv_index_max = fiveDays.map { it.uvindex ?: 0.0 }
         )
 
         return OpenMeteoResponse(
