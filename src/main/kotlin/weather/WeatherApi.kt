@@ -4,10 +4,14 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
+import org.slf4j.LoggerFactory
 
 class WeatherApi(
     private val client: HttpClient
 ) {
+    private val logger = LoggerFactory.getLogger(WeatherApi::class.java)
 
     private val fallbackApi: VisualCrossingApi? =
         (System.getenv("VISUAL_CROSSING_API_KEY") ?: System.getenv("WEATHER_API_KEY"))
@@ -18,7 +22,6 @@ class WeatherApi(
         latitude: Double,
         longitude: Double
     ): OpenMeteoResponse {
-
         WeatherCache.getFresh(latitude, longitude)?.let { return it }
 
         tryOpenMeteo(latitude, longitude)?.let { fresh ->
@@ -41,7 +44,7 @@ class WeatherApi(
         longitude: Double
     ): OpenMeteoResponse? {
         return try {
-            val response: OpenMeteoResponse = client.get(
+            val httpResponse = client.get(
                 "https://api.open-meteo.com/v1/forecast"
             ) {
                 parameter("latitude", latitude)
@@ -55,11 +58,24 @@ class WeatherApi(
                     "daily",
                     "weather_code,temperature_2m_max,temperature_2m_min,uv_index_max"
                 )
+                parameter("forecast_days", 5)
                 parameter("timezone", "auto")
-            }.body()
+            }
 
-            if (response.current.temperature_2m.isNaN()) null else response
+            if (!httpResponse.status.isSuccess()) {
+                logger.warn("Open-Meteo HTTP ${httpResponse.status}: ${httpResponse.bodyAsText()}")
+                return null
+            }
+
+            val response: OpenMeteoResponse = httpResponse.body()
+            if (response.current.temperature_2m.isNaN()) {
+                logger.warn("Open-Meteo returned NaN current temperature")
+                null
+            } else {
+                response
+            }
         } catch (e: Exception) {
+            logger.warn("Open-Meteo request failed: ${e.message}", e)
             null
         }
     }
@@ -68,10 +84,14 @@ class WeatherApi(
         latitude: Double,
         longitude: Double
     ): OpenMeteoResponse? {
-        val api = fallbackApi ?: return null
+        val api = fallbackApi ?: run {
+            logger.warn("Fallback skipped: VISUAL_CROSSING_API_KEY is not set")
+            return null
+        }
         return try {
             api.getWeather(latitude, longitude)
         } catch (e: Exception) {
+            logger.warn("Visual Crossing fallback failed: ${e.message}", e)
             null
         }
     }
