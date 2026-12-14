@@ -1,6 +1,5 @@
 package com.example
 
-
 import com.example.routes.authRoutes
 import com.example.routes.busStationRoutes
 import com.example.routes.commentRoutes
@@ -13,22 +12,16 @@ import com.example.routes.placesRoutes
 import com.example.routes.playlistRoutes
 import com.example.routes.postRoutes
 import com.example.routes.routeRoutes
+import com.example.routes.userPreferencesRoutes
 import com.example.routes.userRoutes
 import com.example.routes.venuesRoutes
-import com.example.user.CreateUserRequest
-import com.example.user.UserRepository
-import com.example.user.UserResponse
 import io.ktor.client.HttpClient
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
 import io.ktor.server.http.content.static
 import io.ktor.server.http.content.staticFiles
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.request.receive
 import java.io.File
-import kotlin.collections.mapOf
-import kotlin.uuid.Uuid
 
 fun Application.configureRouting(
     httpClient: HttpClient
@@ -44,6 +37,7 @@ fun Application.configureRouting(
             )
         }
         userRoutes()
+        userPreferencesRoutes()
         venuesRoutes()
         postRoutes()
         commentRoutes()
@@ -57,12 +51,5 @@ fun Application.configureRouting(
         placesRoutes()
         busStationRoutes()
         routeRoutes(httpClient)
-
-
-
-
-
-
-
     }
 }
