@@ -16,22 +16,31 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.post
 
-fun Route.authRoutes() {
-    val authRepository = AuthRepository()
-
+fun Route.authRoutes(
+    authRepository: AuthRepository = AuthRepository()
+) {
     post("/auth/register") {
         val request = call.receive<RegisterRequest>()
         val result = authRepository.register(request)
 
         result.fold(
-            onSuccess = { user ->
-                call.respond(HttpStatusCode.Created, user)
+            onSuccess = { authResponse ->
+                call.respond(HttpStatusCode.Created, authResponse)
             },
             onFailure = { error ->
                 when (error) {
-                    is ValidationException -> call.respond(HttpStatusCode.BadRequest, mapOf<String, String>("error" to (error.message ?: "Validation error")))
-                    is ConflictException -> call.respond(HttpStatusCode.Conflict, mapOf<String, String>("error" to (error.message ?: "Conflict")))
-                    else -> call.respond(HttpStatusCode.InternalServerError, mapOf<String, String>("error" to (error.message ?: "Internal server error")))
+                    is ValidationException -> call.respond(
+                        HttpStatusCode.BadRequest,
+                        mapOf("error" to (error.message ?: "Validation error"))
+                    )
+                    is ConflictException -> call.respond(
+                        HttpStatusCode.Conflict,
+                        mapOf("error" to (error.message ?: "Conflict"))
+                    )
+                    else -> call.respond(
+                        HttpStatusCode.InternalServerError,
+                        mapOf("error" to (error.message ?: "Internal server error"))
+                    )
                 }
             }
         )
@@ -47,25 +56,34 @@ fun Route.authRoutes() {
             },
             onFailure = { error ->
                 when (error) {
-                    is AuthException -> call.respond(HttpStatusCode.Unauthorized, mapOf<String, String>("error" to (error.message ?: "Invalid credentials")))
-                    else -> call.respond(HttpStatusCode.InternalServerError, mapOf<String, String>("error" to (error.message ?: "Internal server error")))
+                    is AuthException -> call.respond(
+                        HttpStatusCode.Unauthorized,
+                        mapOf("error" to (error.message ?: "Invalid credentials"))
+                    )
+                    else -> call.respond(
+                        HttpStatusCode.InternalServerError,
+                        mapOf("error" to (error.message ?: "Internal server error"))
+                    )
                 }
             }
         )
     }
 
     post("/auth/logout") {
-        val token = call.request.header("Authorization")?.removePrefix("Bearer ")
-            ?: return@post call.respond(HttpStatusCode.Unauthorized, mapOf<String, String>("error" to "Missing token"))
+        val token = call.request.header("Authorization")?.removePrefix("Bearer ")?.trim()
+            ?: return@post call.respond(HttpStatusCode.Unauthorized, mapOf("error" to "Missing token"))
 
         val result = authRepository.logout(token)
 
         result.fold(
             onSuccess = {
-                call.respond(HttpStatusCode.OK, mapOf<String, String>("message" to "Logged out successfully"))
+                call.respond(HttpStatusCode.OK, mapOf("message" to "Logged out successfully"))
             },
             onFailure = { error ->
-                call.respond(HttpStatusCode.InternalServerError, mapOf<String, String>("error" to (error.message ?: "Internal server error")))
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    mapOf("error" to (error.message ?: "Internal server error"))
+                )
             }
         )
     }
@@ -80,8 +98,14 @@ fun Route.authRoutes() {
             },
             onFailure = { error ->
                 when (error) {
-                    is AuthException -> call.respond(HttpStatusCode.Unauthorized, mapOf<String, String>("error" to (error.message ?: "Invalid refresh token")))
-                    else -> call.respond(HttpStatusCode.InternalServerError, mapOf<String, String>("error" to (error.message ?: "Internal server error")))
+                    is AuthException -> call.respond(
+                        HttpStatusCode.Unauthorized,
+                        mapOf("error" to (error.message ?: "Invalid refresh token"))
+                    )
+                    else -> call.respond(
+                        HttpStatusCode.InternalServerError,
+                        mapOf("error" to (error.message ?: "Internal server error"))
+                    )
                 }
             }
         )
@@ -93,10 +117,13 @@ fun Route.authRoutes() {
 
         result.fold(
             onSuccess = {
-                call.respond(HttpStatusCode.OK, mapOf<String, String>("message" to "Password reset email sent"))
+                call.respond(HttpStatusCode.OK, mapOf("message" to "Password reset email sent"))
             },
             onFailure = { error ->
-                call.respond(HttpStatusCode.InternalServerError, mapOf<String, String>("error" to (error.message ?: "Internal server error")))
+                call.respond(
+                    HttpStatusCode.InternalServerError,
+                    mapOf("error" to (error.message ?: "Internal server error"))
+                )
             }
         )
     }
@@ -107,12 +134,18 @@ fun Route.authRoutes() {
 
         result.fold(
             onSuccess = {
-                call.respond(HttpStatusCode.OK, mapOf<String, String>("message" to "Password reset successfully"))
+                call.respond(HttpStatusCode.OK, mapOf("message" to "Password reset successfully"))
             },
             onFailure = { error ->
                 when (error) {
-                    is ValidationException -> call.respond(HttpStatusCode.BadRequest, mapOf<String, String>("error" to (error.message ?: "Validation error")))
-                    else -> call.respond(HttpStatusCode.InternalServerError, mapOf<String, String>("error" to (error.message ?: "Internal server error")))
+                    is ValidationException -> call.respond(
+                        HttpStatusCode.BadRequest,
+                        mapOf("error" to (error.message ?: "Validation error"))
+                    )
+                    else -> call.respond(
+                        HttpStatusCode.InternalServerError,
+                        mapOf("error" to (error.message ?: "Internal server error"))
+                    )
                 }
             }
         )
