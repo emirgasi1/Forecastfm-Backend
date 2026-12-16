@@ -24,7 +24,7 @@ class RouteApi(
             else -> "foot-walking"
         }
 
-        val url = "https://api.openrouteservice.org/v2/directions/$profile"
+        val url = "https://api.heigit.org/openrouteservice/v2/directions/$profile"
 
         val response = client.post(url) {
             header(HttpHeaders.Authorization, apiKey)
