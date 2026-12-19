@@ -4,3 +4,5 @@ build/
 *.iml
 .env
 secrets.properties
+debug.txt
+test-output.txt
